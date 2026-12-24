@@ -1,16 +1,18 @@
 # DemoCast
 
+**English** | [简体中文](README.zh-CN.md)
+
 Record a website walkthrough with your AI assistant or a standalone model. Review the steps, record browser gestures, add local narration and subtitles, then check the exported video. Early release, tested primarily on macOS.
 
-**[Download v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [中文安装和验收](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
+**[Download v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [Installation guide in Chinese](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
 
-## 让 AI 帮你安装
+## Ask your AI assistant to install DemoCast
 
-把这段话发给可以操作本机的 AI 助手（例如 Codex 或 Claude Code）。
+Copy this request into an assistant that can download files and run commands on your computer, such as Codex or Claude Code.
 
-> 请按 https://github.com/QMM1222/democast/blob/v0.1.0/docs/install.md 下载并校验 DemoCast，安装依赖，用本机中文配音自动录制内置样例，检查质量报告和预览图，告诉我视频在哪里。安装系统软件前先说明，录制我的网站前先让我确认计划。
+> Install DemoCast from https://github.com/QMM1222/democast/releases/tag/v0.1.0. Download DemoCast-0.1.0.zip and SHA256SUMS, check the SHA-256 digest and extract the ZIP into a new folder. Check the prerequisites in the release notes and explain any needed system changes first. Run `npm run first-run` in the extracted project. Check the quality report and preview image, then tell me where to find the video. Use local speech and no paid APIs. Ask me to review the plan before recording my website.
 
-首次安装需要联网，需要 Node.js 20+（含 npm）、FFmpeg 和本机语音。无需 npm 账号或 API Key。当前版本没有独立桌面安装程序。
+The first run needs internet access, Node.js 20+ with npm, FFmpeg and a local voice. No npm account or API key is required for the sample. The ZIP contains a command-line application.
 
 ## Install from GitHub
 
@@ -22,7 +24,7 @@ Install [Node.js LTS](https://nodejs.org/en/download) with npm (20+), FFmpeg wit
 npm run first-run
 ```
 
-For Chinese use `npm run first-run -- --language zh`. This installs locked dependencies and Chromium, checks the environment, and automatically approves **only the bundled loopback demo**. No npm login or cloud keys are needed. Look for `"acceptance":"passed"` and open `output-subtitled.mp4` and `review.jpg` in the reported output directory. A review or failure exits nonzero. Reruns keep earlier recordings. Use `node dist/cli.js --help` for the installed CLI. Your assistant can follow [the installation checklist](docs/install.md) and [the bundled skill](skills/democast/SKILL.md).
+For Chinese use `npm run first-run -- --language zh`. This installs locked dependencies and Chromium, checks the environment, and automatically approves **only the bundled loopback demo**. No npm login or cloud keys are needed. Look for `"acceptance":"passed"` and open `output-subtitled.mp4` and `review.jpg` in the reported output directory. A review or failure exits nonzero. Reruns keep earlier recordings. Use `node dist/cli.js --help` for the installed CLI. Your assistant can follow [the installation checklist in Chinese](docs/install.md) and [the bundled skill](skills/democast/SKILL.md).
 
 ### Optional global CLI
 
@@ -36,7 +38,7 @@ democast demo
 
 ## Try it without API keys from source
 
-[中文首次使用指南](docs/assistant-mode.md) · [MCP tools](docs/mcp.md) · [Gesture examples](docs/gestures.md)
+[Assistant guide in Chinese](docs/assistant-mode.md) · [MCP tools](docs/mcp.md) · [Gesture examples](docs/gestures.md)
 
 From a source checkout with Node.js 20+, npm and system FFmpeg installed:
 
@@ -96,7 +98,7 @@ Website-independent operation does not guarantee automatic completion on every w
 
 DocsToAudio is a live demonstration target. The automated test suite also exercises three independent local fixtures: documentation navigation, catalog search, and a preferences form. These tests use fixed exploration decisions and silent plans to verify browser execution, recording and cover generation without model or TTS credentials; they do not establish AI planning reliability on arbitrary public websites. See [the website support guide](docs/website-support.md) for a repeatable local example and current validation boundaries.
 
-## Requirements
+## Standalone mode and CLI requirements
 
 Node.js 20+, FFmpeg with ffprobe and libass, and Playwright Chromium. Install with `npm install`, `npx playwright install chromium`, and `npm run build`. Run `npm link` for the `democast` command. Configure the selected planning and TTS providers using `.env` (see `.env.example`). `democast doctor` checks local prerequisites. If necessary, `DEMOCAST_BROWSER_EXECUTABLE_PATH` can point to a locally installed compatible Chromium browser.
 
@@ -118,18 +120,28 @@ A clear result page often makes a useful cover. After reviewing the plan, choose
 
 For an existing video, choose a time in seconds and run `democast cover --video runs/demo/output.mp4 --time 45 --out runs/demo/cover.png`. Use the version without hard subtitles when available. This extracts an actual frame; it does not create a designed or AI-generated graphic.
 
+## MCP and privacy
+
 Run `democast mcp` for the stdio server; see [MCP setup](docs/mcp.md). MCP agents must present the full plan and obtain user consent before invoking `confirm` and `run`.
 
 Planning sends page text and your instructions to your selected model provider; narration goes to your chosen TTS provider. Uploads go to the target website. API keys and recordings are not sent to a democast server. Use only for your own products and follow the target site's terms. Do not run recording on a production VPS. Recommended memory: at least 8 GB, preferably 16 GB.
 
 ## Current limitations
 
-Planning explores a bounded number of steps and stores page observations and actions in `exploration.json` next to the plan. These can contain sensitive page content; keep them private. Use `--no-explore` to inspect only the initial page or `--max-actions` (1–20) to set the exploration limit. Use `--interactive` in a terminal to open a visible browser and pause for manual login or verification. No page snapshots are taken while paused; after continuing, subsequent page content is sent to the planning model as usual. Press Enter after finishing, or `q` to cancel. Interactive exploration may open external login pages; automatic navigation is restricted to the original site. Login, CAPTCHA, payment, and destructive actions are blocked on a best-effort basis; review the exploration log and generated draft carefully. Automatic exploration may stop before the workflow completes. Recording can pause for an explicit `manual` plan step when started with `democast run --interactive --plan <path>`. It stops Chromium screencast capture while the user interacts, and resumes only after the user continues. Close the login or verification interface before continuing. Plans that require manual interaction must contain an explicit `manual` step; MCP and headless runs cannot execute these plans. Exploration and recording cannot detect every kind of login or CAPTCHA; only explicit manual steps pause recording. The application does not yet support retries for side-effecting operations, full runtime timeouts, user configuration files, or all acceptance scenarios. Do not use it where recording sensitive screens could expose credentials. Model and TTS integrations require provider credentials and live validation. Never rely on a generated plan without reviewing it. Clean installation on additional operating systems and broader live website/provider combinations still need validation.
+Planning explores a bounded number of steps and stores page observations and actions in `exploration.json` next to the plan. These can contain sensitive page content; keep them private. Use `--no-explore` to inspect only the initial page or `--max-actions` (1–20) to set the exploration limit.
 
-MIT licensed.
+Use `--interactive` in a terminal to open a visible browser and pause for manual login or verification. No page snapshots are taken while paused; after continuing, subsequent page content is sent to the planning model as usual. Press Enter after finishing, or `q` to cancel. Interactive exploration may open external login pages; automatic navigation is restricted to the original site. Login, CAPTCHA, payment, and destructive actions are blocked on a best-effort basis; review the exploration log and generated draft carefully. Automatic exploration may stop before the workflow completes.
+
+Recording can pause for an explicit `manual` plan step when started with `democast run --interactive --plan <path>`. It stops Chromium screencast capture while the user interacts, and resumes only after the user continues. Close the login or verification interface before continuing. Plans that require manual interaction must contain an explicit `manual` step; MCP and headless runs cannot execute these plans. Exploration and recording cannot detect every kind of login or CAPTCHA; only explicit manual steps pause recording.
+
+The application does not yet support retries for side-effecting operations, full runtime timeouts, user configuration files, or all acceptance scenarios. Do not use it where recording sensitive screens could expose credentials. Model and TTS integrations require provider credentials and live validation. Never rely on a generated plan without reviewing it. Clean installation on additional operating systems and broader live website/provider combinations still need validation.
 
 During recording, democast uses Chromium screencast frames via Playwright and FFmpeg to preserve the browser session across manual pauses. This replaces Playwright `recordVideo`; it has not yet been verified on all supported environments. Never enter credentials unless recording is explicitly paused.
 
 ## Tabbit browser
 
 On macOS or Linux, an installed and running Tabbit browser can be used with `--browser tabbit` on both `plan` and `run`. DemoCast creates a task-owned Tabbit tab and uses that browser's existing login session; it does not export cookies. For example, `democast plan --browser tabbit --url https://example.com --feature 'Show the workflow' --out runs/example/plan.json`, then review and confirm the plan before `democast run --browser tabbit --plan runs/example/plan.json`. The browser must remain running. MCP accepts `browser: "tabbit"`; manual steps still require the interactive CLI. Tabbit task results and page context can contain personal information. Recording uses page-scoped Chromium screencast and stores temporary frame files locally, which are removed after successful composition.
+
+## License
+
+[MIT](LICENSE)
