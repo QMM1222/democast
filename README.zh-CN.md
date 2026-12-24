@@ -2,7 +2,12 @@
 
 [English](README.md) | **简体中文**
 
-用现有的 AI 助手或独立模型规划网站演示。你可以先审阅每一步操作和旁白，再让 DemoCast 录制浏览器操作、添加本地配音和字幕，并检查导出的视频。当前为早期版本，主要在 macOS 上测试。
+DemoCast 把网站操作录成带配音和字幕的演示视频。你可以自由搭配规划和配音方式。
+
+- **规划演示**　用现有的 AI 助手编写操作步骤和旁白，或通过 API 调用大模型，还可以连接提供 OpenAI 兼容接口的本地模型。
+- **生成配音**　使用免费的本机语音，或通过 API 选用 OpenAI、Google 或 ElevenLabs 的云端语音。
+
+例如，你可以让 AI 助手写旁白，先用本地语音试录，再选用云端配音。审阅并确认计划后，DemoCast 会录制浏览器操作、添加字幕并检查成片。当前为早期版本，主要在 macOS 上测试。
 
 **[下载 v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [安装与验收](docs/install.md) · [MCP 配置](docs/mcp.md) · [手势示例](docs/gestures.md)
 
