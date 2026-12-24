@@ -1,6 +1,7 @@
 {
   "url": "https://example.com/",
   "feature": "识别示例域名页面",
+  "tts_provider": "local",
   "language": "zh",
   "steps": [
     {"id":"open","action":"goto","url":"https://example.com/","narration":"这是一个示例网页。"},

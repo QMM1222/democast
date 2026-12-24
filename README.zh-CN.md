@@ -38,6 +38,65 @@ democast setup
 democast demo
 ```
 
+## 选择规划模型和配音服务
+
+**版本说明**　下面的选择规则和 `services` 命令适用于 [main 分支源码](https://github.com/QMM1222/democast/tree/main)。请先在源码目录运行 `npm run setup`。原版 v0.1.0 安装包的助手草稿默认用本地语音，独立规划默认用 ElevenLabs。使用旧版时如需避免云端配音费用，请明确指定 `local`。
+
+| 使用方式 | 谁写步骤和旁白 | 谁生成语音 | 可能产生的费用 |
+| --- | --- | --- | --- |
+| 助手＋本地配音 | 现有助手通过 `draft` 编写 | 系统语音 | 助手平台自身用量 |
+| 混合模式 | 现有助手通过 `draft` 编写 | OpenAI、Google 或 ElevenLabs | 助手用量和语音 API |
+| 独立规划＋本地配音 | `plan` 调用大模型 API | 系统语音 | 规划 API |
+| 全 API 模式 | `plan` 调用大模型 API | 指定的云端语音服务 | 规划和语音两项 API |
+
+助手可以撰写旁白文案。DemoCast 使用独立的语音引擎朗读文案，无法直接使用助手会员自带的语音额度。
+
+### 配置 API
+
+在运行命令的目录中使用私有 `.env` 文件或设置进程环境变量。尚无配置文件时可以复制 [.env.example](.env.example)，保留已有配置。请勿把密钥写入计划、聊天或 Git 提交。MCP 用户可在服务进程的环境中配置，修改后重启服务。
+
+| 服务 | 规划服务名 | 配音服务名 | 凭证和设置 |
+| --- | --- | --- | --- |
+| OpenAI | `openai` | `openai` | `OPENAI_API_KEY` |
+| Anthropic | `anthropic` | — | `ANTHROPIC_API_KEY` |
+| Google Gemini | `google` | `google` | `GEMINI_API_KEY` 或 `GOOGLE_API_KEY` |
+| OpenAI 兼容接口 | `openai-compatible` | — | `OPENAI_COMPATIBLE_BASE_URL`、`DEMOCAST_MODEL`，按需设置 `OPENAI_COMPATIBLE_API_KEY` |
+| ElevenLabs | — | `elevenlabs` | `ELEVENLABS_API_KEY`，并将声音 ID 填入 `DEMOCAST_TTS_VOICE` |
+| 系统语音 | — | `local` | 安装对应语言的系统声音 |
+
+例如，想让已有助手写文案、OpenAI 生成语音，在本机私下设置 `OPENAI_API_KEY`，再使用以下配置。
+
+```dotenv
+DEMOCAST_PLANNING_MODE=assistant
+DEMOCAST_TTS_PROVIDER=openai
+DEMOCAST_TTS_MODEL=gpt-4o-mini-tts
+DEMOCAST_TTS_VOICE=alloy
+```
+
+想让 Gemini 独立规划、电脑本地配音，设置 `GEMINI_API_KEY` 并改用以下配置。切换配音服务时清空之前的模型和声音。
+
+```dotenv
+DEMOCAST_PLANNING_MODE=standalone
+DEMOCAST_PROVIDER=google
+DEMOCAST_TTS_PROVIDER=local
+DEMOCAST_TTS_MODEL=
+DEMOCAST_TTS_VOICE=
+```
+
+### 选择顺序、确认和费用
+
+- **规划**　通过 `node dist/cli.js services` 或 MCP 的 `services` 免费预览。本次指定的模式或 API 模型优先于 `DEMOCAST_PLANNING_MODE`。默认 `auto` 假定由当前助手规划。没有助手的宿主需声明 `--no-assistant`，并在用户同意后传入 `--allow-api` 才能推荐 API。预览不会发起调用。根据结果中的 `command` 执行下一步。直接执行 `draft` 始终使用传入的步骤，直接执行 `plan` 则调用规划 API，**录制确认前就可能产生规划费用**。`--provider` 和 `--model` 可覆盖 `DEMOCAST_PROVIDER` 和 `DEMOCAST_MODEL`。
+- **配音**　命令行 `--tts-provider`、`--voice`、`--tts-model` 或草稿输入中明确指定的值优先，其次读取配置，未选择服务时使用本地语音。仅填写 API Key 不会启用云端配音。内置演示始终使用本地语音。
+- **确认**　审阅计划中的 `services`，核对模型、指定声音或自动匹配的语言及费用提示。云端配音会把旁白文本发送给所选服务。录制按已确认的计划执行。修改服务、模型或声音会使确认失效。服务失败时不会自动切换到另一个服务。
+
+```sh
+node dist/cli.js services --mode assistant --tts-provider openai
+node dist/cli.js services --provider google --tts-provider local
+node dist/cli.js doctor --mode assistant --tts-provider openai --scope run
+```
+
+以上检查均不调用云端服务，无法验证账号余额和接口实际可用性。
+
 ## 从源码运行免密钥示例
 
 [助手模式入门](docs/assistant-mode.md) · [MCP 工具](docs/mcp.md) · [手势示例](docs/gestures.md)

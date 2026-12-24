@@ -36,7 +36,66 @@ democast setup
 democast demo
 ```
 
-## Try it without API keys from source
+## Choose a planner and a voice
+
+**Version note.** The selection rules and `services` command below apply to the [main branch](https://github.com/QMM1222/democast/tree/main). Run `npm run setup` there first. In the original v0.1.0 download, assistant drafts default to local speech and standalone plans default to ElevenLabs. Choose local speech explicitly on older versions to avoid cloud narration.
+
+| Workflow | Who plans | Who speaks | Possible charges |
+| --- | --- | --- | --- |
+| Assistant with local speech | Your assistant via `draft` | System voice | Your assistant's normal usage |
+| Hybrid | Your assistant via `draft` | OpenAI, Google or ElevenLabs | Assistant usage and speech API |
+| Standalone with local speech | Model API via `plan` | System voice | Planning API |
+| Standalone with cloud speech | Model API via `plan` | Your chosen speech API | Both APIs |
+
+Your assistant can write narration. DemoCast uses a separate speech engine to read it aloud. An assistant subscription does not supply speech API credentials.
+
+### Configure APIs
+
+Keep credentials in the process environment or a private `.env` in the working directory. Start from [.env.example](.env.example) only if you have no existing file. Never put keys in plans, chat or commits. For MCP, set variables in the server environment. Restart it after changes.
+
+| Service | Planning provider | Speech provider | Credentials and settings |
+| --- | --- | --- | --- |
+| OpenAI | `openai` | `openai` | `OPENAI_API_KEY` |
+| Anthropic | `anthropic` | — | `ANTHROPIC_API_KEY` |
+| Google Gemini | `google` | `google` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| Compatible endpoint | `openai-compatible` | — | `OPENAI_COMPATIBLE_BASE_URL`, `DEMOCAST_MODEL`, optional `OPENAI_COMPATIBLE_API_KEY` |
+| ElevenLabs | — | `elevenlabs` | `ELEVENLABS_API_KEY` and a voice ID in `DEMOCAST_TTS_VOICE` |
+| System voice | — | `local` | Installed voice in the selected language |
+
+For assistant planning and OpenAI speech, set these values and configure `OPENAI_API_KEY` privately.
+
+```dotenv
+DEMOCAST_PLANNING_MODE=assistant
+DEMOCAST_TTS_PROVIDER=openai
+DEMOCAST_TTS_MODEL=gpt-4o-mini-tts
+DEMOCAST_TTS_VOICE=alloy
+```
+
+For standalone Gemini planning with local speech, use these settings instead and configure `GEMINI_API_KEY`. Clear any previous cloud voice and speech model.
+
+```dotenv
+DEMOCAST_PLANNING_MODE=standalone
+DEMOCAST_PROVIDER=google
+DEMOCAST_TTS_PROVIDER=local
+DEMOCAST_TTS_MODEL=
+DEMOCAST_TTS_VOICE=
+```
+
+### Selection, review and costs
+
+- **Planning**. Preview with `node dist/cli.js services` or MCP `services`. An explicit mode or API choice takes precedence over `DEMOCAST_PLANNING_MODE`. In `auto`, the host is assumed to be the assistant. Hosts without one must declare `--no-assistant` and authorize API fallback with `--allow-api`. This preview never calls an API. Follow its `command` field. Calling `draft` directly always uses supplied steps. Calling `plan` directly requests API planning, which can incur charges before you confirm the recording. Its `--provider` and `--model` override `DEMOCAST_PROVIDER` and `DEMOCAST_MODEL`.
+- **Speech**. CLI `--tts-provider`, `--voice`, `--tts-model` or draft input fields override configured values. If no service is selected, both workflows default to local speech. API keys alone never enable cloud narration. When switching providers, remove stale model and voice settings. The bundled sample explicitly selects local speech.
+- **Approval**. Check `services` in the plan review for model, voice or automatic language selection, and potential charges. Remote speech sends narration text to that provider. Execution follows the confirmed plan. Editing the provider, model or voice invalidates approval. A failed service never triggers an automatic switch to another provider.
+
+```sh
+node dist/cli.js services --mode assistant --tts-provider openai
+node dist/cli.js services --provider google --tts-provider local
+node dist/cli.js doctor --mode assistant --tts-provider openai --scope run
+```
+
+These checks do not verify account credit or live API access.
+
+## Run the local sample from source
 
 [Assistant guide in Chinese](docs/assistant-mode.md) · [MCP tools](docs/mcp.md) · [Gesture examples](docs/gestures.md)
 

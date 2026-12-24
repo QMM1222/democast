@@ -16,6 +16,9 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 try{
  const zh=process.argv.includes('--zh'),url='http://127.0.0.1:'+server.address().port+'/';
  const sample=demo(url);
+ sample.tts_provider='local';
+ delete process.env.DEMOCAST_TTS_VOICE;
+ delete process.env.DEMOCAST_TTS_MODEL;
  const lines=zh?['欢迎体验本地录制。','向左拖动，让圆环转起来。','把星星拖进画布。','再把它移到右下方。','滑到第二张卡片。','第二张卡片已经显示。']:
   ['Welcome to DemoCast.','Drag left to rotate the ring.','Drop a star onto the canvas.','Move it to the lower right.','Swipe to the next card.','The second card is now visible.'];
  sample.language=zh?'zh':'en';

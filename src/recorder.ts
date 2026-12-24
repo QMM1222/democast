@@ -23,7 +23,10 @@ export class Recorder {
   if(!capture)return;const path=join(this.dir,`${String(this.frames.length).padStart(8,'0')}.jpg`);this.frames.push({path,time});const bytes=Buffer.from(event.data,'base64');this.writes=this.writes.then(()=>writeFile(path,bytes));
  });await this.resume();}
  time(){return (this.accumulated+(this.active?performance.now()-this.startTime:0))/1000;}
- async resume(){if(this.active)return;this.startTime=performance.now();this.active=true;try{await this.session.send('Page.startScreencast',{format:'jpeg',quality:85,everyNthFrame:1});}catch(e){this.active=false;throw e;}}
+ async resume(){if(this.active)return;
+  // Wait for the compositor to present the restored page. Discard the snapshot.
+  if(this.accumulated>0)await this.session.send('Page.captureScreenshot',{format:'jpeg',fromSurface:true});
+  this.startTime=performance.now();this.active=true;try{await this.session.send('Page.startScreencast',{format:'jpeg',quality:85,everyNthFrame:1});}catch(e){this.active=false;throw e;}}
  async pause(){if(!this.active)return;this.accumulated+=performance.now()-this.startTime;this.active=false;await this.session.send('Page.stopScreencast');await this.writes;}
  async finish(){await this.pause();await this.writes;if(!this.frames.length)throw Error('Browser produced no video frames');const end=this.time();const esc=(s:string)=>s.replace(/'/g,"'\\''");const lines:string[]=[];for(let i=0;i<this.frames.length;i++){const f=this.frames[i];const duration=Math.max(0.001,(this.frames[i+1]?.time??end)-(i===0?0:f.time));lines.push(`file '${esc(f.path)}'`,`duration ${duration.toFixed(6)}`);}lines.push(`file '${esc(this.frames.at(-1)!.path)}'`);const manifest=join(this.dir,'frames.txt');await writeFile(manifest,lines.join('\n')+'\n');await exec('ffmpeg',['-y','-f','concat','-safe','0','-i',manifest,'-vsync','vfr','-c:v','libvpx-vp9','-pix_fmt','yuv420p',join(this.out,'recording.webm')],{maxBuffer:5_000_000});await rm(this.dir,{recursive:true,force:true});}
 }

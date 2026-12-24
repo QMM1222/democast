@@ -16,7 +16,9 @@ it.skipIf(process.env.DEMOCAST_TEST_TABBIT!=='1')('captures a task-owned Tabbit 
   await session.resume();await new Promise(r=>setTimeout(r,500));await session.finishVideo();
   const path=join(out,'recording.webm');expect((await stat(path)).size).toBeGreaterThan(0);
   const rgb=execFileSync('ffmpeg',['-v','error','-i',path,'-vf','scale=1:1:flags=area','-f','rawvideo','-pix_fmt','rgb24','pipe:1']);
-  expect(rgb.length).toBeGreaterThan(0);for(let i=0;i<rgb.length;i+=3)expect(rgb[i]>150&&rgb[i+1]<80&&rgb[i+2]<80).toBe(false);
+  expect(rgb.length).toBeGreaterThan(0);
+  expect(rgb[rgb.length-1]).toBeGreaterThan(150); // The restored blue page was actually captured.
+  for(let i=0;i<rgb.length;i+=3)expect(rgb[i]>150&&rgb[i+1]<80&&rgb[i+2]<80).toBe(false);
  }finally{await session.node('await page.close();return true;').catch(()=>{});await session.close();}
 },30000);
 

@@ -16,6 +16,8 @@ function main(){
   if(!['en','zh'].includes(options.language)) throw Error('Use --language en or --language zh.');
   if(Number(process.versions.node.split('.')[0])<20 || !process.env.npm_execpath)
     throw Error('Use Node.js 20+ and npm run first-run.');
+  // Keep both setup and the bundled acceptance run independent of user defaults.
+  Object.assign(process.env,{DEMOCAST_TTS_PROVIDER:'local',DEMOCAST_TTS_VOICE:'',DEMOCAST_TTS_MODEL:''});
   const source=existsSync(join(root,'src/cli.ts'));
   if(!existsSync(join(root,'node_modules'))){
     if(!existsSync(join(root,'package-lock.json'))) throw Error('Use the release ZIP or a source checkout.');
@@ -24,7 +26,7 @@ function main(){
     (source&&!existsSync(join(root,'node_modules/typescript/bin/tsc')))){
     throw Error('Incomplete installation. Extract the release into a fresh directory to retry.');
   }
-  run(process.execPath,['scripts/setup.mjs','--language',options.language,...(options['install-system']?['--install-system']:[])]);
+  run(process.execPath,['scripts/setup.mjs','--mode','assistant','--language',options.language,...(options['install-system']?['--install-system']:[])]);
   const runs=join(root,'runs');
   mkdirSync(runs,{recursive:true});
   const work=mkdtempSync(join(runs,'acceptance-'));

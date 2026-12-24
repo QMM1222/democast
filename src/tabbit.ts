@@ -23,7 +23,8 @@ export class TabbitSession {
  private async saveFrames(raw:any[]){for(const frame of raw||[]){const path=join(this.framesDir,`${String(this.frames.length).padStart(8,'0')}.jpg`);await writeFile(path,Buffer.from(frame.data,'base64'));this.frames.push({path,time:frame.time});}}
  async drain(){let remaining:number;do{const batch=await this.node(`const frames=dc.frames.splice(0,30);return {frames,remaining:dc.frames.length};`);await this.saveFrames(batch.frames);remaining=batch.remaining;}while(remaining>0);}
  async pause(){if(!this.running)return;this.elapsed+=performance.now()-this.start;this.running=false;await this.node(`dc.base+=Date.now()-dc.started;dc.active=false;await dc.cdp.send('Page.stopScreencast');return true;`);await this.drain();}
- async resume(){if(this.running)return;await this.node(`dc.started=Date.now();dc.active=true;await dc.cdp.send('Page.startScreencast',{format:'jpeg',quality:85,everyNthFrame:1});return true;`);this.start=performance.now();this.running=true;}
+ // Flush the last paused compositor surface before re-enabling frame collection.
+ async resume(){if(this.running)return;await this.node(`await dc.cdp.send('Page.captureScreenshot',{format:'jpeg',fromSurface:true});dc.started=Date.now();dc.active=true;await dc.cdp.send('Page.startScreencast',{format:'jpeg',quality:85,everyNthFrame:1});return true;`);this.start=performance.now();this.running=true;}
  keepAlive(){this.heartbeat=setInterval(()=>{void this.node('return {alive:true};',10000).catch(()=>{});},30000);}
  stopKeepAlive(){if(this.heartbeat)clearInterval(this.heartbeat);this.heartbeat=undefined;}
  async act(step:StepType,assets:{path:string;label?:string}[],base:string){

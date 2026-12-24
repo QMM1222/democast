@@ -1,3 +1,4 @@
+import {speechSettings,planServices} from './services.js';
 import {mkdir,writeFile,stat} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -30,7 +31,10 @@ export async function reviewPlan(p:PlanType,file:string){
  if(p.requires_manual_intervention&&!p.steps.some(s=>s.action==='manual'))throw Error('Missing manual step');
  if(!p.steps.some(s=>s.action.startsWith('assert_')))warnings.push('No result assertion. Inspect the final frames.');
  if(p.steps[0].action!=='goto')warnings.push('The browser starts blank. Check the first navigation.');
- if(p.steps.some(s=>s.narration.trim())&&p.tts_provider!=='local')warnings.push('Narration will use a remote speech service.');
+ if(p.steps.some(s=>s.narration.trim())&&p.tts_provider&&p.tts_provider!=='local'){
+  warnings.push('Narration text will be sent to '+p.tts_provider+' and may incur charges.');
+  if(p.tts_provider==='elevenlabs'&&!p.tts_voice)warnings.push('Set the ElevenLabs voice ID before recording.');
+ }
  for(const a of p.assets)if(!(await stat(resolve(dirname(path),a.path))).isFile())throw Error('Asset must be a file');
  for(const s of p.steps){
   const fail=(msg:string)=>{throw Error(s.id+': '+msg)};
@@ -61,7 +65,7 @@ export async function reviewPlan(p:PlanType,file:string){
   for(const pt of [s.from,s.to,s.position])if(pt?.unit==='px'&&(pt.x!>=p.viewport.width||pt.y!>=p.viewport.height))fail('Point outside viewport');
  }
  const hash=hashPlan(p);
- return {path,plan:p,hash,confirmed:p.status==='confirmed'&&p.confirmation_hash===hash,warnings};
+ return {path,plan:p,services:planServices(p),hash,confirmed:p.status==='confirmed'&&p.confirmation_hash===hash,warnings};
 }
 
 export async function validatePlan(path:string){return reviewPlan(await readPlan(path),path)}
@@ -71,9 +75,10 @@ export async function draft(input:unknown,out?:string){
  // Reject unknown fields in assistant drafts instead of dropping misspelled parameters.
 
  const data=input as Record<string,unknown>;
- const raw={version:1,viewport:{width:1280,height:720},tts_provider:'local',...data,
+ const raw={version:1,viewport:{width:1280,height:720},language:process.env.DEMOCAST_LANGUAGE||'en',...data,
   status:'draft',provider:'assistant',model:undefined,confirmation_hash:undefined};
  const p=Plan.strict().parse(raw);
+ Object.assign(p,speechSettings(p));
  if(Array.isArray(data.steps))for(const row of data.steps)StepFields.strict().parse(row);
  if(!p.tts_provider)throw Error('Select local or a named speech provider');
  if(p.steps[0].action!=='goto')throw Error('Begin an assistant draft with goto');

@@ -10,7 +10,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const source=existsSync(root+'src/cli.ts');
 if(source)process.chdir(root);
 const {values:o}=parseArgs({options:{
- mode:{type:'string',default:'assistant'},browser:{type:'string',default:'playwright'},
+ mode:{type:'string',default:'auto'},browser:{type:'string',default:'playwright'},
  language:{type:'string',default:'en'},'check-only':{type:'boolean'},'install-system':{type:'boolean'}
 }});
 function invoke(cmd,args){
@@ -24,7 +24,7 @@ function npm(args){
 }
 try{
  if(+process.versions.node.split('.')[0]<20)throw Error('Install Node.js 20+ including npm.');
- if(!['assistant','standalone'].includes(o.mode)||!['playwright','tabbit'].includes(o.browser))throw Error('Invalid mode or browser.');
+ if(!['auto','assistant','standalone'].includes(o.mode)||!['playwright','tabbit'].includes(o.browser))throw Error('Invalid mode or browser.');
  if(!o['check-only']){
   if(source){
    if(!existsSync('node_modules/typescript/bin/tsc')||!existsSync('node_modules/playwright/cli.js'))npm(['ci','--include=dev']);
@@ -37,7 +37,7 @@ try{
   if(o['install-system']){
    const missing=name=>spawnSync(name,['-version'],{stdio:'ignore'}).error?.code==='ENOENT';
    const packages=missing('ffmpeg')||missing('ffprobe')?['ffmpeg']:[];
-   if(process.platform==='linux'&&(o.mode==='assistant'||defaults().tts_provider==='local')&&missing('espeak-ng'))packages.push('espeak-ng');
+   if(process.platform==='linux'&&defaults().tts_provider==='local'&&missing('espeak-ng'))packages.push('espeak-ng');
    if(packages.length){
     if(process.platform==='darwin')invoke('brew',['install',...packages]);
     else if(process.platform==='linux')invoke('apt-get',['install','-y',...packages]);

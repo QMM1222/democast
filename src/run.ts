@@ -58,7 +58,7 @@ export async function run(input:RunInput){
  let browser:any;let page:Page|undefined;let recorder:Recorder|undefined;let tabbit:TabbitSession|undefined;let sensitive=false;let failed=false;const logs:string[]=[];
  const log=(entry:object)=>logs.push(JSON.stringify(entry));
  try{
-  const localVoice=p.tts_provider==='local'&&p.steps.some(s=>s.narration.trim())?chooseVoice(voices(),p.language,p.tts_voice):undefined;
+  const localVoice=(p.tts_provider??'local')==='local'&&p.steps.some(s=>s.narration.trim())?chooseVoice(voices(),p.language,p.tts_voice):undefined;
   const audio:{file:string;duration:number}[]=[];
   for(let i=0;i<p.steps.length;i++){
    const text=p.steps[i].narration;

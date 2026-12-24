@@ -18,11 +18,11 @@ async function temp(){
  const dir=await mkdtemp(join(tmpdir(),'dc assistant '));dirs.push(dir);return join(dir,'plan.json');
 }
 afterEach(async()=>{vi.unstubAllEnvs();for(const d of dirs.splice(0))await rm(d,{recursive:true,force:true})});
-it('ignores inherited cloud provider, secrets, and confirmation metadata',async()=>{
+it('honors explicit local override and ignores cloud voice and confirmation metadata',async()=>{
  vi.stubEnv('DEMOCAST_TTS_PROVIDER','elevenlabs');
  vi.stubEnv('DEMOCAST_TTS_VOICE','do-not-use');
  const file=await temp();
- const r=await draft({...input,status:'confirmed',confirmation_hash:'invented'},file);
+ const r=await draft({...input,tts_provider:'local',status:'confirmed',confirmation_hash:'invented'},file);
  expect(r.plan.tts_provider).toBe('local');expect(r.plan.tts_voice).toBeUndefined();
  expect(r.confirmed).toBe(false);expect(r.plan.confirmation_hash).toBeUndefined();
  expect(r.warnings.join()).toContain('assertion');
@@ -75,7 +75,13 @@ for(const native of [false,true])it('uses MCP review and explicit approval, nati
   await Promise.all([client.connect(a),server.connect(b)]);
   const path=await temp();
   const call=(name:string,args:Record<string,unknown>)=>client.callTool({name,arguments:args});
+  vi.stubEnv('DEMOCAST_TTS_PROVIDER','openai');
+  vi.stubEnv('DEMOCAST_TTS_VOICE','alloy');
+  vi.stubEnv('DEMOCAST_TTS_MODEL','');
+  const preview=await call('services',{mode:'assistant'});
+  expect(JSON.parse((preview.content as any)[0].text).speech.tts_provider).toBe('openai');
   const data=await call('draft',{input,out:path});
+  expect(JSON.parse((data.content as any)[0].text).services.speech.tts_voice).toBe('alloy');
   expect(data.isError).toBeFalsy();
   const r=await call('validate_plan',{plan:path});
   const {hash}=JSON.parse((r.content as any)[0].text);

@@ -15,7 +15,9 @@ it('does not record sensitive page changes made during a manual pause',async()=>
   await page.evaluate(()=>{document.body.style.background='rgb(255,0,0)';});await page.waitForTimeout(500);
   await page.evaluate(()=>{document.body.style.background='rgb(0,0,255)';});await recorder.resume();await page.waitForTimeout(500);await recorder.finish();
   const rgb=execFileSync('ffmpeg',['-v','error','-i',join(dir,'recording.webm'),'-vf','scale=1:1:flags=area','-f','rawvideo','-pix_fmt','rgb24','pipe:1']);
-  expect(rgb.length).toBeGreaterThan(0);for(let i=0;i<rgb.length;i+=3)expect(rgb[i]>150&&rgb[i+1]<80&&rgb[i+2]<80).toBe(false);
+  expect(rgb.length).toBeGreaterThan(0);
+  expect(rgb[rgb.length-1]).toBeGreaterThan(150); // The restored blue page was actually captured.
+  for(let i=0;i<rgb.length;i+=3)expect(rgb[i]>150&&rgb[i+1]<80&&rgb[i+2]<80).toBe(false);
  }finally{await browser.close();}
 },30000);
 

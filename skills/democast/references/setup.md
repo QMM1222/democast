@@ -29,11 +29,12 @@ For DeepSeek, use `openai-compatible` and the endpoint/model from the user's pro
 
 | Speech provider | Required configuration |
 | --- | --- |
+| `DEMOCAST_TTS_PROVIDER=local` | Installed system voice |
 | `DEMOCAST_TTS_PROVIDER=elevenlabs` | `ELEVENLABS_API_KEY`, `DEMOCAST_TTS_VOICE` |
 | `DEMOCAST_TTS_PROVIDER=openai` | `OPENAI_API_KEY`; optional voice/model overrides |
 | `DEMOCAST_TTS_PROVIDER=google` | `GEMINI_API_KEY` or `GOOGLE_API_KEY`; optional voice/model overrides |
 
-Standalone defaults are English, 1280×720, and ElevenLabs speech. Assistant draft defaults to local. Planning and TTS are separate: one service's key does not supply another service. Local speech uses macOS say, Linux espeak-ng, or Windows System.Speech. Users should enter secrets in their editor or protected environment settings, never in a narration plan or chat message.
+Both workflows use the configured speech service or local speech by default. The bundled demo always uses local speech. Planning and TTS are separate: one service's key does not supply another service. Local speech uses macOS say, Linux espeak-ng, or Windows System.Speech. Users should enter secrets in their editor or protected environment settings, never in a narration plan or chat message.
 
 ## Diagnose and proceed
 

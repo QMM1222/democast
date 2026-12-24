@@ -24,7 +24,7 @@ beforeAll(async()=>{
 afterAll(async()=>{if(server)await new Promise<void>(r=>server.close(()=>r()));if(dir)await rm(dir,{recursive:true,force:true});vi.unstubAllEnvs();});
 
 it('shortens a real conversion wait, defers result speech, scrolls related content, and restores full waiting offline',async()=>{
- const plan=Plan.parse({version:1,url,feature:'Demo',status:'draft',viewport:{width:640,height:480},steps:[
+ const plan=Plan.parse({version:1,url,feature:'Demo',tts_provider:'openai',status:'draft',viewport:{width:640,height:480},steps:[
   {id:'open',action:'goto',url,narration:''},
   {id:'convert',action:'click',target:{role:'button',name:'Convert'},narration:'Start converting.'},
   {id:'ready',action:'assert_visible',target:{role:'heading',name:'Audio ready'},narration:'The result is ready.',timeoutMs:15000},

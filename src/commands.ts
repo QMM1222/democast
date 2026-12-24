@@ -1,3 +1,4 @@
+import {services} from './services.js';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {z} from 'zod';
@@ -12,7 +13,7 @@ export function output(value:any){
  console.log(JSON.stringify(value,null,2));
  if((value?.quality??value)?.status==='failed')process.exitCode=1;
 }
-export const mode=z.enum(['assistant','standalone']);
+export const mode=z.enum(['auto','assistant','standalone']);
 export function addCommands(cli:Command){
  for(const [name,path,description] of [
   ['setup','../scripts/setup.mjs','Check dependencies and install Chromium if needed. Options: --language zh, --check-only, --install-system'],
@@ -25,11 +26,26 @@ export function addCommands(cli:Command){
    process.exitCode=result.status??1;
   });
  }
+ cli.command('services').description('Preview planning and speech choices without API calls')
+  .option('--mode <mode>','auto, assistant or standalone').option('--provider <provider>').option('--model <model>')
+  .option('--no-assistant').option('--allow-api').option('--language <language>').option('--tts-provider <provider>').option('--voice <voice>').option('--tts-model <model>')
+  .action(o=>output(services({...o,assistant_available:o.assistant,allow_api:o.allowApi,tts_provider:o.ttsProvider,tts_voice:o.voice,tts_model:o.ttsModel})));
  cli.command('observe').requiredOption('--url <url>').description('Inspect a page in a fresh browser without a model or clicks')
   .action(async o=>output(await inspectPage(o.url)));
  cli.command('voices').description('List installed voices for local speech').action(()=>output(voices()));
- cli.command('draft').requiredOption('--input <json>').option('--out <plan>').description('Create a local-first assistant draft from structured JSON without calling a planning API')
-  .action(async o=>output(await draft(JSON.parse(await readFile(o.input,'utf8')),o.out)));
+ cli.command('draft').requiredOption('--input <json>').option('--out <plan>')
+  .option('--tts-provider <provider>').option('--voice <voice>').option('--tts-model <model>')
+  .description('Create an assistant draft without calling a planning API')
+  .action(async o=>{
+   const input=JSON.parse(await readFile(o.input,'utf8'));
+   if(o.ttsProvider!==undefined){
+    if(input.tts_provider!==o.ttsProvider){delete input.tts_model;delete input.tts_voice}
+    input.tts_provider=o.ttsProvider;
+   }
+   if(o.voice!==undefined)input.tts_voice=o.voice;
+   if(o.ttsModel!==undefined)input.tts_model=o.ttsModel;
+   output(await draft(input,o.out));
+  });
  cli.command('validate').alias('validate-plan').requiredOption('--plan <path>').description('Read the complete plan, warnings and review hash')
   .action(async o=>output(await validatePlan(o.plan)));
  cli.command('confirm').requiredOption('--plan <path>').requiredOption('--hash <reviewed-hash>').description('Approve the exact reviewed plan after user consent')

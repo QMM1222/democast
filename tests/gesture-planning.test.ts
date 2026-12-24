@@ -15,6 +15,7 @@ it('passes visible canvas evidence to planning and invalidates edits on disk',as
    return res.end('<canvas id="wheel"></canvas><canvas hidden></canvas>');
   }
   let input='';for await(const chunk of req)input+=chunk;
+  expect(JSON.parse(input).model).toBe('override-model');
   prompt=JSON.parse(input).messages[0].content;
   res.setHeader('Content-Type','application/json');
   const steps=[{id:'rotate',action:'drag',target:{css:'canvas#wheel'},from:{x:.5,y:.5},to:{x:.1,y:.5},durationMs:950}];
@@ -25,7 +26,8 @@ it('passes visible canvas evidence to planning and invalidates edits on disk',as
   const url='http://127.0.0.1:'+(server.address() as any).port;
   vi.stubEnv('DEMOCAST_PROVIDER','openai-compatible');vi.stubEnv('DEMOCAST_MODEL','local-test');vi.stubEnv('OPENAI_COMPATIBLE_BASE_URL',url);
   const out=join(dir,'draft.json');
-  await plan({url,feature:'rotate the wheel',out,explore:false});
+  const preview=await plan({url,feature:'rotate the wheel',out,explore:false,model:'override-model',tts_provider:'local'});
+  expect(preview.services.speech.tts_provider).toBe('local');
   expect(prompt).toContain('canvas#wheel');expect(prompt).toContain('click|drag');
   const confirmed=await confirmPlan(out);
   assertConfirmed(await readPlan(out));
