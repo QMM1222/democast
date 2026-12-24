@@ -1,0 +1,4 @@
+interface:
+  display_name: "DemoCast"
+  short_description: "Set up and record narrated website demos locally"
+  default_prompt: "Use $democast to check my setup and create a narrated website demonstration."

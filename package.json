@@ -1,0 +1,71 @@
+{
+  "name": "democast-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Record narrated browser demos with AI assistants, local speech, reviewed plans and video checks.",
+  "license": "MIT",
+  "bin": {
+    "democast": "dist/cli.js"
+  },
+  "files": [
+    "dist/*.js",
+    "README.md",
+    "docs/assistant-mode.md",
+    "docs/gestures.md",
+    "docs/mcp.md",
+    "docs/presentation.md",
+    "docs/website-support.md",
+    "examples/assistant",
+    "examples/gestures",
+    "examples/universal",
+    "skills/democast",
+    "scripts/*.mjs",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "start": "node dist/cli.js",
+    "skill:install": "node scripts/install-skill.mjs",
+    "setup": "node scripts/setup.mjs",
+    "demo": "node examples/assistant/demo.mjs",
+    "smoke:assistant": "node scripts/smoke-assistant.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@google/genai": "^2.32.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "commander": "^14.0.3",
+    "dotenv": "^18.0.10",
+    "openai": "^6.49.0",
+    "playwright": "^1.65.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/QMM1222/democast.git"
+  },
+  "homepage": "https://github.com/QMM1222/democast#readme",
+  "bugs": {
+    "url": "https://github.com/QMM1222/democast/issues"
+  },
+  "keywords": [
+    "playwright",
+    "demo",
+    "video",
+    "mcp",
+    "cli",
+    "screen-recording"
+  ]
+}

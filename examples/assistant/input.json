@@ -1,0 +1,9 @@
+{
+  "url": "https://example.com/",
+  "feature": "识别示例域名页面",
+  "language": "zh",
+  "steps": [
+    {"id":"open","action":"goto","url":"https://example.com/","narration":"这是一个示例网页。"},
+    {"id":"heading","action":"assert_text","target":{"css":"h1"},"value":"Example Domain","narration":"页面标题显示了示例域名。"}
+  ]
+}

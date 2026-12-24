@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "status": "draft",
+  "url": "https://holowishes.com/christmas/decorate-my-tree/",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "feature": "Rotate and decorate",
+  "steps": [
+    {
+      "id": "visit",
+      "action": "goto",
+      "url": "https://holowishes.com/christmas/decorate-my-tree/",
+      "narration": "",
+      "timeoutMs": 60000
+    },
+    {
+      "id": "ornaments",
+      "action": "click",
+      "target": {
+        "css": "[data-tab=\"jewelry\"]"
+      },
+      "narration": "",
+      "pointer": true
+    },
+    {
+      "id": "teddy",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "Teddy bear"
+      },
+      "narration": "",
+      "pointer": true
+    },
+    {
+      "id": "move-teddy",
+      "action": "drag",
+      "target": {
+        "css": "canvas[aria-label]"
+      },
+      "narration": "",
+      "from": {
+        "x": 0.335,
+        "y": 0.43
+      },
+      "to": {
+        "x": 0.355,
+        "y": 0.635
+      },
+      "durationMs": 1600
+    },
+    {
+      "id": "bell",
+      "action": "click",
+      "target": {
+        "role": "button",
+        "name": "Bell"
+      },
+      "narration": "",
+      "pointer": true
+    },
+    {
+      "id": "count",
+      "action": "assert_text",
+      "target": {
+        "css": "body"
+      },
+      "value": "2 / 36 ornaments",
+      "narration": ""
+    },
+    {
+      "id": "turn-left",
+      "action": "drag",
+      "target": {
+        "css": "canvas[aria-label]"
+      },
+      "narration": "",
+      "from": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "to": {
+        "x": 0.1,
+        "y": 0.5
+      },
+      "durationMs": 2100,
+      "input": "mouse"
+    },
+    {
+      "id": "turn-right",
+      "action": "drag",
+      "target": {
+        "css": "canvas[aria-label]"
+      },
+      "narration": "",
+      "from": {
+        "x": 0.14,
+        "y": 0.48
+      },
+      "to": {
+        "x": 0.45,
+        "y": 0.48
+      },
+      "durationMs": 1050,
+      "input": "mouse"
+    },
+    {
+      "id": "swipe",
+      "action": "drag",
+      "target": {
+        "css": "canvas[aria-label]"
+      },
+      "narration": "",
+      "from": {
+        "x": 0.42,
+        "y": 0.55
+      },
+      "to": {
+        "x": 0.25,
+        "y": 0.55
+      },
+      "durationMs": 480,
+      "input": "touch"
+    },
+    {
+      "id": "finish",
+      "action": "drag",
+      "target": {
+        "css": "canvas[aria-label]"
+      },
+      "narration": "",
+      "from": {
+        "x": 0.2,
+        "y": 0.55
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "durationMs": 2300,
+      "input": "mouse"
+    }
+  ]
+}
