@@ -1,20 +1,38 @@
 # DemoCast
 
-A local-first CLI and MCP server for planning and recording product demonstrations on user-supplied websites. Give democast a URL and a feature to demonstrate; it observes that website and creates a reviewable plan. No DocsToAudio-specific adapter is required. This is an early development version, not yet ready for production use.
+Record a website walkthrough with your AI assistant or a standalone model. Review the steps, record browser gestures, add local narration and subtitles, then check the exported video. Early release, tested primarily on macOS.
 
-## Install the CLI
+**[Download v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [中文安装和验收](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
 
-Use **democast-cli** from [QMM1222/democast](https://github.com/QMM1222/democast). The npm package named `democast` is an unrelated project. Both may use the same command name.
+## 让 AI 帮你安装
 
-Install [Node.js LTS](https://nodejs.org/en/download) with npm first (Node.js 20+ required), plus FFmpeg with libass, ffprobe, libx264 and libvpx-vp9. For local speech macOS uses system voices, Linux requires espeak-ng, and Windows uses System.Speech. Then run these commands from a writable working directory.
+把这段话发给可以操作本机的 AI 助手（例如 Codex 或 Claude Code）。
+
+> 请按 https://github.com/QMM1222/democast/blob/v0.1.0/docs/install.md 下载并校验 DemoCast，安装依赖，用本机中文配音自动录制内置样例，检查质量报告和预览图，告诉我视频在哪里。安装系统软件前先说明，录制我的网站前先让我确认计划。
+
+首次安装需要联网，需要 Node.js 20+（含 npm）、FFmpeg 和本机语音。无需 npm 账号或 API Key。当前版本没有独立桌面安装程序。
+
+## Install from GitHub
+
+Download **DemoCast-0.1.0.zip** and **SHA256SUMS** from the release above. Compare the ZIP's SHA-256 with its entry in the checksum file. Extract into a fresh writable directory and open a terminal in the folder containing package.json.
+
+Install [Node.js LTS](https://nodejs.org/en/download) with npm (20+), FFmpeg with ffprobe, libass, libx264 and libvpx-vp9, and a local voice (macOS system voices, Linux espeak-ng or Windows System.Speech).
 
 ```sh
-npm install -g democast-cli
+npm run first-run
+```
+
+For Chinese use `npm run first-run -- --language zh`. This installs locked dependencies and Chromium, checks the environment, and automatically approves **only the bundled loopback demo**. No npm login or cloud keys are needed. Look for `"acceptance":"passed"` and open `output-subtitled.mp4` and `review.jpg` in the reported output directory. A review or failure exits nonzero. Reruns keep earlier recordings. Use `node dist/cli.js --help` for the installed CLI. Your assistant can follow [the installation checklist](docs/install.md) and [the bundled skill](skills/democast/SKILL.md).
+
+### Optional global CLI
+
+If you prefer a global command, download and verify the **democast-cli-0.1.0.tgz** release asset with SHA256SUMS. Check for conflicting commands first. The npm registry package named democast is unrelated. Install the local file from its download directory.
+
+```sh
+npm install -g --ignore-scripts ./democast-cli-0.1.0.tgz
 democast setup
 democast demo
 ```
-
-For Chinese, run `democast setup --language zh` and `democast demo --zh`. To try without installing the CLI globally, use `npx --package=democast-cli -- democast setup` and `npx --package=democast-cli -- democast demo`. Both routes require Node.js. To add the optional companion skill use `democast install-skill --dest /absolute/path/to/your/host/skills`.
 
 ## Try it without API keys from source
 

@@ -12,6 +12,7 @@
     "README.md",
     "docs/assistant-mode.md",
     "docs/gestures.md",
+    "docs/install.md",
     "docs/mcp.md",
     "docs/presentation.md",
     "docs/website-support.md",
@@ -34,7 +35,8 @@
     "setup": "node scripts/setup.mjs",
     "demo": "node examples/assistant/demo.mjs",
     "smoke:assistant": "node scripts/smoke-assistant.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "first-run": "node scripts/first-run.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
