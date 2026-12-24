@@ -2,12 +2,15 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-DemoCast records website walkthroughs with narration and subtitles. Choose how to plan the demo and how to voice it independently.
+**Give DemoCast a URL and describe the feature you want to show. Get a product demo video with narration and subtitles.**
 
-- **Plan the demo** with your existing AI assistant, a model API, or a local model with an OpenAI-compatible endpoint.
-- **Generate speech** with free system voices or a cloud text-to-speech API from OpenAI, Google, or ElevenLabs.
+1. **Draft the script.** AI inspects the website and proposes browser actions and narration.
+2. **Review and approve.** Edit the steps and wording before you approve the recording.
+3. **Record and export.** DemoCast performs and records the browser actions, adds narration and subtitles, exports an MP4 and checks the finished video.
 
-For example, have your assistant write the script, try it with a local voice, then choose a cloud voice for the final recording. Once you review and confirm the plan, DemoCast records browser actions, adds subtitles and checks the video. Early release, tested primarily on macOS.
+Write the script with your AI assistant, a local model or a cloud model API. Choose free system voices or a cloud speech API for narration.
+
+Early release, tested primarily on macOS.
 
 **[Download v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [Installation guide in Chinese](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
 
