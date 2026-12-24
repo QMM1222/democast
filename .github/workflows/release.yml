@@ -1,0 +1,81 @@
+name: Verify and release
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run release:check
+      - name: Check for unpublished changes
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$previous" ]; then
+            python3 tools/release.py gap "$previous" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - run: npm ci --ignore-scripts
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          ./node_modules/.bin/playwright install --with-deps chromium --no-shell
+      - run: npm run build
+      - run: npm test
+      - run: python3 tools/release.py pack
+      - name: Verify the packaged CLI and local sample
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          cd "runs/release/v$version"
+          sha256sum -c SHA256SUMS
+          unzip -q "DemoCast-$version.zip" -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/DemoCast-$version"
+          npm run first-run
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: checked-release
+          if-no-files-found: error
+          path: |
+            runs/release/${{ github.ref_name }}/*.tgz
+            runs/release/${{ github.ref_name }}/*.zip
+            runs/release/${{ github.ref_name }}/SHA256SUMS
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: checked-release
+      - name: Publish the tested files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          sha256sum -c SHA256SUMS
+          version=${TAG#v}
+          gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d > changelog
+          awk '/^## / { if (++section==2) exit; next } section==1' changelog > notes
+          test -s notes
+          gh release create "$TAG" --verify-tag --title "DemoCast $TAG" --notes-file notes "DemoCast-$version.zip" "democast-cli-$version.tgz" SHA256SUMS

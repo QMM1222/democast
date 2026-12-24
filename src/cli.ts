@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {version} from './version.js';
 import {services} from './services.js';
 import {addCommands,output} from './commands.js';
 import { Command } from 'commander';
@@ -9,7 +10,7 @@ import { run, extractCover } from './run.js';
 import { serve } from './mcp.js';
 import { doctor } from './doctor.js';
 import { renderRecording } from './render.js';
-const cli=new Command().name('democast').version('0.1.0');
+const cli=new Command().name('democast').version(version);
 async function manualPrompt(note:string){console.error(`Manual action required: ${note} No recording or page capture occurs while paused.`);const rl=createInterface({input:process.stdin,output:process.stderr});try{const answer=await rl.question('Press Enter after finishing, or enter q to cancel: ');return answer.trim().toLowerCase()!=='q';}finally{rl.close();}}
 addCommands(cli);
 cli.command('plan').option('--provider <provider>').option('--model <model>').option('--confirm').option('--plan <path>').option('--url <url>').option('--feature <feature>').option('--copy-point <point>','copy point',(x:string,a:string[])=>[...a,x],[]).option('--asset <path>','asset',(x:string,a:string[])=>[...a,x],[]).option('--out <path>').option('--language <language>').option('--viewport <size>').option('--tts-provider <provider>').option('--voice <voice>').option('--tts-model <model>').option('--browser <name>','playwright or tabbit','playwright').option('--interactive','use a visible browser and pause for manual login or verification').option('--motion <mode>','automatic read-only focus during long narration: auto or off','auto').option('--no-explore','inspect only the initial page').option('--max-actions <number>','maximum exploration actions', '10').action(async o=>{if(o.confirm){if(!o.plan)throw Error('--plan is required');await confirmPlan(o.plan);console.log(`Confirmed ${o.plan}`);return;}if(!['auto','off'].includes(o.motion))throw Error('Invalid motion mode');if(!o.url||!o.feature)throw Error('--url and --feature are required');if(!['playwright','tabbit'].includes(o.browser))throw Error('Invalid browser choice');if(o.interactive&&!process.stdin.isTTY)throw Error('--interactive requires a terminal');if(o.interactive&&!o.explore)throw Error('--interactive cannot be combined with --no-explore');console.error(JSON.stringify(services({mode:'standalone',provider:o.provider,model:o.model,language:o.language,tts_provider:o.ttsProvider,tts_voice:o.voice,tts_model:o.ttsModel})));

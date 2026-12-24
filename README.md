@@ -12,19 +12,19 @@ Write the script with your AI assistant, a local model or a cloud model API. Cho
 
 Early release, tested primarily on macOS.
 
-**[Download v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [Installation guide in Chinese](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
+**[Download latest release](https://github.com/QMM1222/democast/releases/latest)** · [Installation guide in Chinese](docs/install.md) · [MCP](docs/mcp.md) · [Gestures](docs/gestures.md)
 
 ## Ask your AI assistant to install DemoCast
 
 Copy this request into an assistant that can download files and run commands on your computer, such as Codex or Claude Code.
 
-> Install DemoCast from https://github.com/QMM1222/democast/releases/tag/v0.1.0. Download DemoCast-0.1.0.zip and SHA256SUMS, check the SHA-256 digest and extract the ZIP into a new folder. Check the prerequisites in the release notes and explain any needed system changes first. Run `npm run first-run` in the extracted project. Check the quality report and preview image, then tell me where to find the video. Use local speech and no paid APIs. Ask me to review the plan before recording my website.
+> Install DemoCast from https://github.com/QMM1222/democast/releases/latest. Download DemoCast-*.zip and SHA256SUMS, check the SHA-256 digest and extract the ZIP into a new folder. Check the prerequisites in the release notes and explain any needed system changes first. Run `npm run first-run` in the extracted project. Check the quality report and preview image, then tell me where to find the video. Use local speech and no paid APIs. Ask me to review the plan before recording my website.
 
 The first run needs internet access, Node.js 20+ with npm, FFmpeg and a local voice. No npm account or API key is required for the sample. The ZIP contains a command-line application.
 
 ## Install from GitHub
 
-Download **DemoCast-0.1.0.zip** and **SHA256SUMS** from the release above. Compare the ZIP's SHA-256 with its entry in the checksum file. Extract into a fresh writable directory and open a terminal in the folder containing package.json.
+Download **DemoCast-*.zip** and **SHA256SUMS** from the release above. Compare the ZIP's SHA-256 with its entry in the checksum file. Extract into a fresh writable directory and open a terminal in the folder containing package.json. The asterisk stands for the release version.
 
 Install [Node.js LTS](https://nodejs.org/en/download) with npm (20+), FFmpeg with ffprobe, libass, libx264 and libvpx-vp9, and a local voice (macOS system voices, Linux espeak-ng or Windows System.Speech).
 
@@ -36,17 +36,17 @@ For Chinese use `npm run first-run -- --language zh`. This installs locked depen
 
 ### Optional global CLI
 
-If you prefer a global command, download and verify the **democast-cli-0.1.0.tgz** release asset with SHA256SUMS. Check for conflicting commands first. The npm registry package named democast is unrelated. Install the local file from its download directory.
+If you prefer a global command, download and verify the **democast-cli-*.tgz** release asset with SHA256SUMS. Check for conflicting commands first. The npm registry package named democast is unrelated. Install the local file from its download directory. Replace X.Y.Z with the downloaded version.
 
 ```sh
-npm install -g --ignore-scripts ./democast-cli-0.1.0.tgz
+npm install -g --ignore-scripts ./democast-cli-X.Y.Z.tgz
 democast setup
 democast demo
 ```
 
 ## Choose a planner and a voice
 
-**Version note.** The selection rules and `services` command below apply to the [main branch](https://github.com/QMM1222/democast/tree/main). Run `npm run setup` there first. In the original v0.1.0 download, assistant drafts default to local speech and standalone plans default to ElevenLabs. Choose local speech explicitly on older versions to avoid cloud narration.
+These settings are available from v0.2.0. [Release notes](CHANGELOG.md) · [Maintainer guide](https://github.com/QMM1222/democast/blob/main/RELEASING.md)
 
 | Workflow | Who plans | Who speaks | Possible charges |
 | --- | --- | --- | --- |

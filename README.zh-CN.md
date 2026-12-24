@@ -12,19 +12,19 @@
 
 当前为早期版本，主要在 macOS 上测试。
 
-**[下载 v0.1.0](https://github.com/QMM1222/democast/releases/tag/v0.1.0)** · [安装与验收](docs/install.md) · [MCP 配置](docs/mcp.md) · [手势示例](docs/gestures.md)
+**[下载最新正式版](https://github.com/QMM1222/democast/releases/latest)** · [安装与验收](docs/install.md) · [MCP 配置](docs/mcp.md) · [手势示例](docs/gestures.md)
 
 ## 让 AI 帮你安装
 
 把下面这段话发给能在本机下载文件和执行命令的 AI 助手，例如 Codex 或 Claude Code。
 
-> 请按 https://github.com/QMM1222/democast/blob/v0.1.0/docs/install.md 下载并校验 DemoCast，解压到新目录，安装依赖，用本机中文配音自动录制内置样例，检查质量报告和预览图，告诉我视频在哪里。不要调用付费 API。安装系统软件前先说明，录制我的网站前先让我确认计划。
+> 请按 https://github.com/QMM1222/democast/blob/main/docs/install.md 下载并校验 DemoCast，解压到新目录，安装依赖，用本机中文配音自动录制内置样例，检查质量报告和预览图，告诉我视频在哪里。不要调用付费 API。安装系统软件前先说明，录制我的网站前先让我确认计划。
 
 首次安装需要联网，并准备 Node.js 20+（含 npm）、FFmpeg 和本机语音。内置示例无需 npm 账号或 API Key。当前 ZIP 包提供命令行工具，尚无独立桌面安装程序。
 
 ## 从 GitHub 安装
 
-在上方发布页下载 **DemoCast-0.1.0.zip** 和 **SHA256SUMS**。按[安装指南](docs/install.md)核对 ZIP 的 SHA-256 摘要。将文件解压到新的可写目录，在包含 `package.json` 的文件夹里打开终端。
+在上方发布页下载 **DemoCast-*.zip** 和 **SHA256SUMS**。按[安装指南](docs/install.md)核对 ZIP 的 SHA-256 摘要。将文件解压到新的可写目录，在包含 `package.json` 的文件夹里打开终端。星号代表实际版本号。
 
 准备 [Node.js LTS](https://nodejs.org/en/download)（20 以上，含 npm）、FFmpeg 和 ffprobe。FFmpeg 需要支持 libass、libx264 和 libvpx-vp9。macOS 使用系统语音，Linux 需要 espeak-ng，Windows 使用 System.Speech。请先安装对应语言的声音。
 
@@ -38,17 +38,17 @@ npm run first-run -- --language zh
 
 ### 可选：全局安装命令行工具
 
-下载同一版本的 **democast-cli-0.1.0.tgz**，用 SHA256SUMS 校验。先检查本机是否已有同名命令。npm 仓库中的 `democast` 属于其他项目。进入下载目录，从本地文件安装。
+下载同一版本的 **democast-cli-*.tgz**，用 SHA256SUMS 校验。先检查本机是否已有同名命令。npm 仓库中的 `democast` 属于其他项目。进入下载目录，从本地文件安装。请把 X.Y.Z 替换为下载的版本号。
 
 ```sh
-npm install -g --ignore-scripts ./democast-cli-0.1.0.tgz
+npm install -g --ignore-scripts ./democast-cli-X.Y.Z.tgz
 democast setup
 democast demo
 ```
 
 ## 选择规划模型和配音服务
 
-**版本说明**　下面的选择规则和 `services` 命令适用于 [main 分支源码](https://github.com/QMM1222/democast/tree/main)。请先在源码目录运行 `npm run setup`。原版 v0.1.0 安装包的助手草稿默认用本地语音，独立规划默认用 ElevenLabs。使用旧版时如需避免云端配音费用，请明确指定 `local`。
+以下设置从 v0.2.0 起提供。[更新日志](CHANGELOG.md) · [维护者发布指南](https://github.com/QMM1222/democast/blob/main/RELEASING.md)
 
 | 使用方式 | 谁写步骤和旁白 | 谁生成语音 | 可能产生的费用 |
 | --- | --- | --- | --- |

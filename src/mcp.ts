@@ -1,3 +1,4 @@
+import {version} from './version.js';
 import {services} from './services.js';
 import {readFile} from 'node:fs/promises';
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -27,7 +28,7 @@ const assistant=Plan.omit({status:true,confirmation_hash:true,provider:true,mode
  .extend({url:str.url(),feature:str.min(1),steps:z.array(StepFields.strict()).min(1)}).strict();
 
 export function createServer(){
- const server=new McpServer({name:'democast',version:'0.1.0'});
+ const server=new McpServer({name:'democast',version:version});
  server.registerTool('services',{description:'Preview default planning mode and speech before choosing draft or plan. Offline. Obtain consent before paid planning.',inputSchema:{mode:z.enum(['assistant','standalone','auto']).optional(),provider:opt,model:opt,assistant_available:z.boolean().optional(),allow_api:z.boolean().optional(),language:opt,...speech}},x=>result(()=>services(x)));
  server.registerTool('doctor',{description:'Inspect local requirements. Check the selected planning mode and speech service without API calls.',inputSchema:{mode:mode.optional(),provider:opt,model:opt,browser,scope:z.enum(['all','plan','run','render','cover']).optional(),language:opt,voice:opt,tts_provider:opt,tts_model:opt}},x=>result(()=>doctor(x)));
  server.registerTool('voices',{description:'List local speech voices.',inputSchema:{}},()=>result(voices));

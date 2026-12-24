@@ -1,6 +1,6 @@
 {
   "name": "democast-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Record narrated browser demos with AI assistants, local speech, reviewed plans and video checks.",
   "license": "MIT",
@@ -9,6 +9,7 @@
   },
   "files": [
     "dist/*.js",
+    "CHANGELOG.md",
     "README.md",
     "README.zh-CN.md",
     "docs/assistant-mode.md",
@@ -28,6 +29,8 @@
     "node": ">=20"
   },
   "scripts": {
+    "release:check": "python3 tools/release.py check",
+    "release:pack": "npm run build && python3 tools/release.py pack",
     "build": "tsc",
     "dev": "tsx src/cli.ts",
     "test": "vitest run",
